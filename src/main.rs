@@ -188,3 +188,68 @@ fn split(package: &str) -> Result<(PackageName, Option<String>)> {
         None => Ok((PackageName::from_str(package)?, None)),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parts(package: &str) -> (String, Option<String>) {
+        let (name, wanted) = split(package).unwrap();
+        (name.to_string(), wanted)
+    }
+
+    #[test]
+    fn a_bare_name_asks_for_no_particular_version() {
+        assert_eq!(parts("roblox/roact"), ("roblox/roact".to_string(), None));
+    }
+
+    #[test]
+    fn a_version_is_kept_as_the_user_typed_it() {
+        assert_eq!(
+            parts("roblox/roact@1.4.4"),
+            ("roblox/roact".to_string(), Some("1.4.4".to_string()))
+        );
+    }
+
+    #[test]
+    fn a_range_survives_the_split() {
+        assert_eq!(
+            parts("roblox/roact@>=1.0.0, <2.0.0"),
+            (
+                "roblox/roact".to_string(),
+                Some(">=1.0.0, <2.0.0".to_string())
+            )
+        );
+    }
+
+    #[test]
+    fn a_trailing_at_is_an_error() {
+        assert!(split("roblox/roact@").is_err());
+        assert!(split("roblox/roact@   ").is_err());
+    }
+
+    #[test]
+    fn a_name_without_a_scope_is_an_error() {
+        assert!(split("roact").is_err());
+    }
+
+    #[test]
+    fn realm_flags_pick_the_section() {
+        let shared = RealmFlags {
+            server: false,
+            dev: false,
+        };
+        let server = RealmFlags {
+            server: true,
+            dev: false,
+        };
+        let dev = RealmFlags {
+            server: false,
+            dev: true,
+        };
+
+        assert_eq!(shared.realm(), Realm::Shared);
+        assert_eq!(server.realm(), Realm::Server);
+        assert_eq!(dev.realm(), Realm::Dev);
+    }
+}
