@@ -13,7 +13,7 @@
 
 # 🧣 `Waldo`
 
-**Waldo is the add command [Wally](https://github.com/UpliftGames/wally), does not have.**
+**Waldo is the add command [Wally](https://github.com/UpliftGames/wally) does not have.**
 
 </div>
 
