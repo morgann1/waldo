@@ -3,7 +3,7 @@ use toml_edit::DocumentMut;
 use waldo::edit::{self, Removed};
 
 mod common;
-use common::{FIXTURE, fixture, name};
+use common::{FIXTURE, fixture, hand_named, name};
 
 #[test]
 fn remove_takes_the_line_out() {
@@ -80,4 +80,24 @@ fn removing_what_is_not_there_reports_missing() {
 
     assert_eq!(outcome, Removed::Missing);
     assert_eq!(doc.to_string(), FIXTURE);
+}
+
+#[test]
+fn remove_finds_a_hand_named_alias() {
+    let mut doc = hand_named();
+
+    let outcome = edit::remove(&mut doc, Realm::Shared, &name("evaera/promise")).unwrap();
+
+    assert_eq!(
+        outcome,
+        Removed::Removed {
+            alias: "my_promise".to_string(),
+            emptied: false,
+        }
+    );
+    assert!(!doc.to_string().contains("my_promise"));
+    assert!(
+        doc.to_string()
+            .contains(r#"signal = "sleitnick/signal@2.0.3""#)
+    );
 }

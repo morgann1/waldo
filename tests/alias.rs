@@ -2,7 +2,7 @@ use libwally::manifest::Realm;
 use waldo::edit::{self, Added, Naming};
 
 mod common;
-use common::{FIXTURE, fixture};
+use common::{FIXTURE, HAND_NAMED, fixture, hand_named};
 
 #[test]
 fn the_alias_is_reused_even_when_the_caller_picks_another() {
@@ -126,4 +126,51 @@ fn an_explicit_alias_still_collides_with_another_package() {
 
     assert!(error.contains("`Promise`"), "{error}");
     assert_eq!(doc.to_string(), FIXTURE);
+}
+
+#[test]
+fn a_hand_named_alias_is_found_by_package_name() {
+    let mut doc = hand_named();
+
+    let outcome = edit::add(
+        &mut doc,
+        Realm::Shared,
+        Naming::Derived("Promise"),
+        "evaera/promise@4.1.0",
+    )
+    .unwrap();
+
+    assert_eq!(
+        outcome,
+        Added::Updated {
+            alias: "my_promise".to_string(),
+            from: "evaera/promise@4.0.0".to_string(),
+        }
+    );
+    assert!(
+        doc.to_string()
+            .contains(r#"my_promise = "evaera/promise@4.1.0""#)
+    );
+    assert!(!doc.to_string().contains("Promise ="));
+}
+
+#[test]
+fn a_hand_named_alias_is_not_duplicated_at_the_same_version() {
+    let mut doc = hand_named();
+
+    let outcome = edit::add(
+        &mut doc,
+        Realm::Shared,
+        Naming::Derived("Signal"),
+        "sleitnick/signal@2.0.3",
+    )
+    .unwrap();
+
+    assert_eq!(
+        outcome,
+        Added::Unchanged {
+            alias: "signal".to_string()
+        }
+    );
+    assert_eq!(doc.to_string(), HAND_NAMED);
 }
