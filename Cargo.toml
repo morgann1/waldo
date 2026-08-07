@@ -2,6 +2,7 @@
 name = "waldo"
 version = "1.0.0"
 edition = "2024"
+description = "The add command Wally does not have. Writes packages into wally.toml for Roblox projects."
 
 [features]
 # Builds OpenSSL from source. Wally pulls it in through `git2`, and a runner
