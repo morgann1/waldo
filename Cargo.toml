@@ -3,8 +3,14 @@ name = "waldo"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+# Builds OpenSSL from source. Wally pulls it in through `git2`, and a runner
+# cross-compiling to x86_64 macOS has no target-matching OpenSSL to find.
+vendored-tls = ["dep:openssl", "openssl/vendored"]
+
 [dependencies]
 wally = { git = "https://github.com/UpliftGames/wally", rev = "f57807842eabc9228e31d23a89c7a3e9356b6c95" }
+openssl = { version = "0.10", optional = true }
 anyhow = "1.0"
 tokio = { version = "1", features = ["rt-multi-thread"] }
 toml_edit = "0.25.13"
