@@ -4,3 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+wally = { git = "https://github.com/UpliftGames/wally", rev = "f57807842eabc9228e31d23a89c7a3e9356b6c95" }
+anyhow = "1.0"
+tokio = { version = "1", features = ["rt-multi-thread"] }
