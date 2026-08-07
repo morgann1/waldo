@@ -2,7 +2,7 @@
 
 Waldo is a friendlier front-end for [Wally](https://github.com/UpliftGames/wally), the Roblox package manager. Wally installs what a manifest already lists. It has no way to add something to that manifest, so every new dependency is a hand-edit to `wally.toml`. Waldo closes that gap.
 
-The headline command is `waldo add roblox/react`. It resolves the latest compatible version, writes it into the right section of `wally.toml`, and installs. `-S` targets `[server-dependencies]` instead, because Wally separates server code from shared code and that separation is worth keeping cheap to express.
+The headline command is `waldo add roblox/react`. It resolves the latest compatible version and writes it into the right section of `wally.toml`. It stops there. Installing is the user's business, and plenty of projects already wrap `wally install` in a build step of their own. `-S` targets `[server-dependencies]` instead, because Wally separates server code from shared code and that separation is worth keeping cheap to express.
 
 You can think of Waldo as npm's ergonomics over Wally's semantics.
 
@@ -62,7 +62,7 @@ Wally's vocabulary is specific and we inherit all of it. Use these words to mean
 
 1. **Rewriting a manifest you were asked to edit.** You are writing to a file the user cares about and probably has not committed. Read it, edit in place with a format-preserving writer, and never rebuild it from a parsed model. If an edit fails halfway, the file on disk is still the original.
 2. **Guessing a realm.** Never infer a realm from a package name. Never fall back to `shared` because metadata was unavailable. Fail with a message naming what you could not confirm.
-3. **Hand-writing the lockfile.** `wally.lock` is Wally's output. Waldo edits the manifest and lets Wally regenerate the lock. Writing lock entries ourselves means owning checksums and transitive resolution, which is exactly what point 1 above rules out.
+3. **Hand-writing the lockfile.** `wally.lock` is Wally's output. Waldo edits the manifest and leaves the lock untouched, because the user's own install regenerates it. Writing lock entries ourselves means owning checksums and transitive resolution, which is exactly what point 1 above rules out.
 4. **Publishing from a test.** `wally publish` and `wally login` touch a real registry and real credentials. Nothing in this repo invokes them without an explicit ask.
 
 ## Hit every surface
@@ -76,11 +76,13 @@ Before calling an `add`-shaped change done, walk this list and say which entries
 - **Alias collisions.** Two packages can derive the same PascalCase alias. Decide what happens before shipping the derivation.
 - **Existing order.** A section already sorted alphabetically stays sorted. A section that is not gets an append. Detect, do not impose.
 - **Reverse states.** If you added a way in, add the way out. `add` implies `remove`, and `remove` tidies up a section it just emptied. An `add` without a `remove` is half a feature.
-- **The install step.** Every path that mutates the manifest hands off to Wally. A successful edit followed by a failed install is not a success. Say which half worked.
+- **The stopping point.** Waldo writes the manifest and ends. Never shell out to `wally install`, and never touch `wally.lock`. A user whose build step already installs gets a second install they did not ask for, at a moment they did not choose.
 
 ## Working with Wally
 
-Wally builds a `libwally` lib target beside its binary, and `src/lib.rs` exports what we need: `manifest`, `package_name`, `package_req`, `package_index`, `package_source`, `resolution`, `installation`, `lockfile`, and `pub use commands::*`. A git dependency is the route. Wally is MPL-2.0, so linking is fine, but anything we modify from their tree stays MPL. Keep our code in our files.
+Wally builds a `libwally` lib target beside its binary, and `src/lib.rs` exports what we need: `manifest`, `package_name`, `package_req`, `package_index`, `package_source`, and `resolution`. It exports `installation`, `lockfile`, and `pub use commands::*` as well. We use none of those three. A git dependency is the route. Wally is MPL-2.0, so linking is fine, but anything we modify from their tree stays MPL. Keep our code in our files.
+
+Linking `libwally` compiles every module it ships, `installation` included. That module calls `tokio::runtime::Builder::new_multi_thread()`, and Wally's own `tokio` entry never enables the feature behind it. Their build survives because a workspace sibling turns it on for them. We do not pull that sibling in, so `waldo` enables `rt-multi-thread` itself. Drop that dependency and the build fails inside Wally, not inside our code.
 
 **Read through Wally, write through `toml_edit`.** This detail is load-bearing. `libwally::manifest::Manifest` deserializes with `toml::from_str`, so it is lossy: it will parse a manifest happily and cannot reproduce it. Use it to read, to validate, and to resolve. Never use it to write. The write path is our own `toml_edit` document, edited in place. Never let the two paths meet.
 
