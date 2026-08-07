@@ -21,13 +21,20 @@ pub fn resolve(registry: &str, name: &PackageName, wanted: Option<&str>) -> Resu
     let url = Url::parse(registry)
         .with_context(|| format!("`{registry}` is not a valid registry URL"))?;
 
+    // `PackageIndex::new` fetches on the way out, so updating again here would
+    // be a second trip for the same result.
     let index = PackageIndex::new(&url, None)
         .with_context(|| format!("could not open the package index at {registry}"))?;
 
-    index
-        .update()
-        .with_context(|| format!("could not update the package index at {registry}"))?;
+    resolve_in(&index, registry, name, wanted)
+}
 
+pub fn resolve_in(
+    index: &PackageIndex,
+    registry: &str,
+    name: &PackageName,
+    wanted: Option<&str>,
+) -> Result<Resolved> {
     let metadata = match index.get_package_metadata(name) {
         Ok(metadata) => metadata,
         Err(_) => match nearest(index.path(), name) {
