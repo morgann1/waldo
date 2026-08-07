@@ -18,4 +18,88 @@
 
 ## What it does
 
-TBD
+`waldo add` resolves the latest compatible version, writes it into the right section of
+`wally.toml`, and stops.
+
+```sh
+$ waldo add sleitnick/trove
+added Trove = "sleitnick/trove@1.8.0" to [dependencies]
+run `wally install` to fetch it
+```
+
+Ask for a version and Waldo writes what you typed. `waldo add roblox/roact@1.4.4` is a
+compatible range and not a pin, because that is what the syntax means to Wally. Waldo
+inherits that rather than inventing around it.
+
+`waldo remove roblox/roact` is the way back out.
+
+## Installation
+
+[Rokit](https://github.com/rojo-rbx/rokit) is the shortest way in. It asks you to trust
+the tool the first time and remembers the answer.
+
+```sh
+$ rokit add morgann1/waldo
+```
+
+Prebuilt archives for Windows, macOS and Linux hang off every
+[release](https://github.com/morgann1/waldo/releases). Unzip one and put `waldo` on your
+`PATH`.
+
+Building it yourself needs Rust 1.85 or newer, because the crate is on edition 2024.
+
+```sh
+$ cargo install --git https://github.com/morgann1/waldo --tag v1.0.0 --locked
+```
+
+## Examples
+
+Put it in a different section. `-S` is `[server-dependencies]` and `-D` is
+`[dev-dependencies]`. The section is created if it is not there yet.
+
+```sh
+$ waldo add lm-loleris/profilestore -S
+added Profilestore = "lm-loleris/profilestore@1.0.3" to [server-dependencies]
+
+$ waldo add roblox/testez -D
+added Testez = "roblox/testez@0.4.1" to [dev-dependencies]
+```
+
+Name it yourself. The alias is what your Luau code will `require`, and Waldo derives one
+from the package name unless you say otherwise.
+
+```sh
+$ waldo add lm-loleris/profilestore -S -A profile_store
+added profile_store = "lm-loleris/profilestore@1.0.3" to [server-dependencies]
+```
+
+Move an existing dependency to another version.
+
+```sh
+$ waldo add roblox/roact@1.4.2
+updated Roact from roblox/roact@1.4.4 to roblox/roact@1.4.2
+```
+
+Take one back out. A section left empty goes with it.
+
+```sh
+$ waldo remove roblox/roact
+removed Roact from [dependencies]
+run `wally install` to update Packages
+```
+
+Shared code replicates to clients and server code must not, so a server package in
+`[dependencies]` is refused. This is an error and never a warning.
+
+```sh
+$ waldo add lm-loleris/profilestore
+error: `lm-loleris/profilestore` is a server package, so it cannot go in
+`[dependencies]`. Shared code replicates to clients, and server code must not. Try `-S`.
+```
+
+Misspell a package and Waldo looks for what you meant.
+
+```sh
+$ waldo add roblox/ract
+error: could not find `roblox/ract` in the index. Did you mean `roblox/react`?
+```
