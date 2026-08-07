@@ -7,3 +7,8 @@
 
 # Claude Code per-user overrides (settings.json stays tracked)
 .claude/settings.local.json
+
+# Wally output. The lockfile is committed, the package folders are not.
+Packages/
+ServerPackages/
+DevPackages/

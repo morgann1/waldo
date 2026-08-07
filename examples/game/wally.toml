@@ -1,0 +1,19 @@
+# An ordinary Wally project, kept here to try Waldo against something real.
+# Waldo is not required to build it. `wally install` works on its own.
+#
+# [server-dependencies] is deliberately absent so `waldo add -S` has a section
+# to create.
+
+[package]
+name = "morgann1/example-game"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+[dependencies]
+Promise = "evaera/promise@4.0.0"
+Roact = "roblox/roact@1.4.4"
+
+[dev-dependencies]
+TestEZ = "roblox/testez@0.4.1"
