@@ -31,7 +31,8 @@ Ask for a version and Waldo writes what you typed. `waldo add roblox/roact@1.4.4
 compatible range and not a pin, because that is what the syntax means to Wally. Waldo
 inherits that rather than inventing around it.
 
-`waldo remove roblox/roact` is the way back out.
+`waldo remove roblox/roact` is the way back out. `waldo list` shows what is in there
+already.
 
 ## Installation
 
@@ -86,6 +87,21 @@ Take one back out. A section left empty goes with it.
 $ waldo remove roblox/roact
 removed Roact from [dependencies]
 run `wally install` to update Packages
+```
+
+See what is already there. Waldo reads the file and never the index.
+
+```sh
+$ waldo list
+[dependencies]
+  Promise  evaera/promise@4.0.0
+  Roact    roblox/roact@1.4.4
+
+[server-dependencies]
+  ProfileStore  lm-loleris/profilestore@1.0.3
+
+[dev-dependencies]
+  TestEZ  roblox/testez@0.4.1
 ```
 
 Shared code replicates to clients and server code must not, so a server package in

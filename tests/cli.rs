@@ -159,6 +159,54 @@ fn removing_what_is_absent_succeeds_and_changes_nothing() {
 }
 
 #[test]
+fn list_prints_every_section_and_leaves_the_file_alone() {
+    let dir = project();
+    let output = waldo(dir.path(), &["list"]);
+
+    assert!(output.status.success());
+    assert_eq!(
+        stdout(&output).replace("\r\n", "\n"),
+        "\
+[dependencies]
+  Promise  evaera/promise@4.0.0
+  Roact    roblox/roact@1.4.4
+
+[dev-dependencies]
+  TestEZ  roblox/testez@0.4.1
+"
+    );
+    assert_eq!(manifest(dir.path()), MANIFEST);
+}
+
+#[test]
+fn list_needs_a_manifest_like_everything_else() {
+    let dir = tempfile::tempdir().unwrap();
+    let output = waldo(dir.path(), &["list"]);
+
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("not a Wally project"),
+        "{}",
+        stderr(&output)
+    );
+}
+
+#[test]
+fn list_does_not_reach_for_the_index() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(
+        dir.path().join("wally.toml"),
+        MANIFEST.replace("https://example.invalid", "not a url at all"),
+    )
+    .unwrap();
+
+    let output = waldo(dir.path(), &["list"]);
+
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(stdout(&output).contains("Roact"), "{}", stdout(&output));
+}
+
+#[test]
 fn remove_targets_only_the_section_it_was_given() {
     let dir = project();
     let output = waldo(dir.path(), &["remove", "-S", "roblox/roact"]);

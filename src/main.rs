@@ -10,7 +10,7 @@ use libwally::manifest::{MANIFEST_FILE_NAME, Manifest, Realm};
 use libwally::package_name::PackageName;
 use toml_edit::DocumentMut;
 use waldo::edit::{Added, Naming, Removed, section_key};
-use waldo::{alias, edit, registry};
+use waldo::{alias, edit, list, registry};
 
 #[derive(Parser)]
 #[command(name = "waldo", version, about = "The add command Wally does not have")]
@@ -42,6 +42,9 @@ enum Command {
         #[command(flatten)]
         realm: RealmFlags,
     },
+
+    /// Show what wally.toml already depends on
+    List,
 }
 
 #[derive(Args)]
@@ -85,6 +88,7 @@ fn run() -> Result<()> {
             realm,
         } => add(&package, alias.as_deref(), realm.realm()),
         Command::Remove { package, realm } => remove(&package, realm.realm()),
+        Command::List => list(),
     }
 }
 
@@ -153,6 +157,14 @@ fn remove(package: &str, realm: Realm) -> Result<()> {
         }
     }
 
+    Ok(())
+}
+
+fn list() -> Result<()> {
+    let path = manifest_path()?;
+    let doc = read(&path)?;
+
+    print!("{}", list::render(&doc));
     Ok(())
 }
 
