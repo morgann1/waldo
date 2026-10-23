@@ -10,7 +10,8 @@ use libwally::manifest::{MANIFEST_FILE_NAME, Manifest, Realm};
 use libwally::package_name::PackageName;
 use toml_edit::DocumentMut;
 use waldo::edit::{Added, Naming, Removed, section_key};
-use waldo::{alias, edit, list, registry};
+use waldo::upgrade::Upgraded;
+use waldo::{alias, edit, list, registry, upgrade};
 
 #[derive(Parser)]
 #[command(name = "waldo", version, about = "The add command Wally does not have")]
@@ -45,6 +46,9 @@ enum Command {
 
     /// Show what wally.toml already depends on
     List,
+
+    /// Move every dependency in wally.toml to its newest release
+    Upgrade,
 }
 
 #[derive(Args)]
@@ -89,6 +93,7 @@ fn run() -> Result<()> {
         } => add(&package, alias.as_deref(), realm.realm()),
         Command::Remove { package, realm } => remove(&package, realm.realm()),
         Command::List => list(),
+        Command::Upgrade => upgrade(),
     }
 }
 
@@ -165,6 +170,55 @@ fn list() -> Result<()> {
     let doc = read(&path)?;
 
     print!("{}", list::render(&doc));
+    Ok(())
+}
+
+fn upgrade() -> Result<()> {
+    let path = manifest_path()?;
+    let mut doc = read(&path)?;
+
+    let project = Manifest::load(project_dir(&path))?;
+    let url = &project.package.registry;
+    let index = registry::open(url)?;
+
+    let outcomes = upgrade::upgrade(&mut doc, |name| {
+        registry::resolve_in(&index, url, name, None)
+    })?;
+
+    if outcomes.is_empty() {
+        println!("{}", list::EMPTY);
+        return Ok(());
+    }
+
+    let mut moved = false;
+
+    for outcome in outcomes {
+        match outcome {
+            Upgraded::Moved { alias, from, to } => {
+                moved = true;
+                println!("updated {alias} from {from} to {to}");
+            }
+            Upgraded::Current { .. } => {}
+            Upgraded::Held { alias, spec } => {
+                println!("left {alias} at {spec}, because it is a range or a pin");
+            }
+            Upgraded::Ahead {
+                alias,
+                spec,
+                latest,
+            } => {
+                println!("left {alias} at {spec}, which is newer than the latest release {latest}");
+            }
+        }
+    }
+
+    if !moved {
+        println!("nothing to upgrade");
+        return Ok(());
+    }
+
+    fs::write(&path, doc.to_string())?;
+    println!("run `wally install` to fetch them");
     Ok(())
 }
 

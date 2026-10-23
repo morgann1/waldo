@@ -2275,6 +2275,7 @@ dependencies = [
  "anyhow",
  "clap 4.6.6",
  "openssl",
+ "semver",
  "serde_json",
  "tempfile",
  "tokio",

@@ -1,9 +1,6 @@
-use libwally::manifest::Realm;
 use toml_edit::{DocumentMut, Item};
 
-use crate::edit::section_key;
-
-const REALMS: [Realm; 3] = [Realm::Shared, Realm::Server, Realm::Dev];
+use crate::edit::{REALMS, section_key};
 
 pub const EMPTY: &str = "no dependencies in wally.toml yet. `waldo add scope/name` puts one there";
 

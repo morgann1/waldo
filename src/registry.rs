@@ -7,6 +7,7 @@ use libwally::manifest::{Manifest, Realm};
 use libwally::package_index::PackageIndex;
 use libwally::package_name::PackageName;
 use libwally::package_req::PackageReq;
+use semver::Version;
 use url::Url;
 
 use crate::edit::section_key;
@@ -14,19 +15,23 @@ use crate::edit::section_key;
 #[derive(Debug)]
 pub struct Resolved {
     pub spec: String,
+    pub version: Version,
     pub realm: Realm,
 }
 
 pub fn resolve(registry: &str, name: &PackageName, wanted: Option<&str>) -> Result<Resolved> {
+    let index = open(registry)?;
+    resolve_in(&index, registry, name, wanted)
+}
+
+pub fn open(registry: &str) -> Result<PackageIndex> {
     let url = Url::parse(registry)
         .with_context(|| format!("`{registry}` is not a valid registry URL"))?;
 
     // `PackageIndex::new` fetches on the way out, so updating again here would
     // be a second trip for the same result.
-    let index = PackageIndex::new(&url, None)
-        .with_context(|| format!("could not open the package index at {registry}"))?;
-
-    resolve_in(&index, registry, name, wanted)
+    PackageIndex::new(&url, None)
+        .with_context(|| format!("could not open the package index at {registry}"))
 }
 
 pub fn resolve_in(
@@ -84,6 +89,7 @@ pub fn select(
 
     Ok(Resolved {
         spec,
+        version: entry.package.version.clone(),
         realm: entry.package.realm,
     })
 }

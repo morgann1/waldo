@@ -31,8 +31,8 @@ Ask for a version and Waldo writes what you typed. `waldo add roblox/roact@1.4.4
 compatible range and not a pin, because that is what the syntax means to Wally. Waldo
 inherits that rather than inventing around it.
 
-`waldo remove roblox/roact` is the way back out. `waldo list` shows what is in there
-already.
+`waldo remove roblox/roact` is the way back out. `waldo upgrade` moves everything to its
+newest release. `waldo list` shows what is in there already.
 
 ## Installation
 
@@ -87,6 +87,16 @@ Take one back out. A section left empty goes with it.
 $ waldo remove roblox/roact
 removed Roact from [dependencies]
 run `wally install` to update Packages
+```
+
+Move everything to its newest release, majors included, in every section. A range or a
+`=` pin says more than a plain version, so Waldo leaves it as written.
+
+```sh
+$ waldo upgrade
+updated ProfileStore from lm-loleris/profilestore@1.0.0 to lm-loleris/profilestore@1.0.3
+left Knit at sleitnick/knit@>=1.0.0, <2.0.0, because it is a range or a pin
+run `wally install` to fetch them
 ```
 
 See what is already there. Waldo reads the file and never the index.

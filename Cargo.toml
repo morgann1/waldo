@@ -17,6 +17,8 @@ tokio = { version = "1", features = ["rt-multi-thread"] }
 toml_edit = "0.25.13"
 clap = { version = "4.6.6", features = ["derive"] }
 url = "2.5.8"
+# Wally's own version, so a parsed version compares against the index's.
+semver = "0.11"
 
 [dev-dependencies]
 serde_json = "1.0.151"

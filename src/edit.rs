@@ -36,6 +36,9 @@ impl Naming<'_> {
     }
 }
 
+/// Every realm, in the order a manifest conventionally lists its sections.
+pub const REALMS: [Realm; 3] = [Realm::Shared, Realm::Server, Realm::Dev];
+
 pub fn section_key(realm: Realm) -> &'static str {
     match realm {
         Realm::Shared => "dependencies",
@@ -151,7 +154,7 @@ fn spec_at(table: &Table, alias: &str) -> String {
         .to_string()
 }
 
-fn respec(table: &mut Table, alias: &str, spec: &str) {
+pub fn respec(table: &mut Table, alias: &str, spec: &str) {
     // Assigning a fresh value drops the decor, which is where the user's column
     // alignment and trailing comment live. Carry it across by hand.
     let decor = table
