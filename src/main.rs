@@ -11,7 +11,7 @@ use libwally::package_name::PackageName;
 use toml_edit::DocumentMut;
 use waldo::edit::{Added, Naming, Removed, section_key};
 use waldo::upgrade::Upgraded;
-use waldo::{alias, edit, list, registry, upgrade};
+use waldo::{alias, edit, list, outdated, registry, upgrade};
 
 #[derive(Parser)]
 #[command(name = "waldo", version, about = "The add command Wally does not have")]
@@ -46,6 +46,9 @@ enum Command {
 
     /// Show what wally.toml already depends on
     List,
+
+    /// Show which dependencies have a newer release, without changing anything
+    Outdated,
 
     /// Move every dependency in wally.toml to its newest release
     Upgrade,
@@ -93,6 +96,7 @@ fn run() -> Result<()> {
         } => add(&package, alias.as_deref(), realm.realm()),
         Command::Remove { package, realm } => remove(&package, realm.realm()),
         Command::List => list(),
+        Command::Outdated => outdated(),
         Command::Upgrade => upgrade(),
     }
 }
@@ -170,6 +174,22 @@ fn list() -> Result<()> {
     let doc = read(&path)?;
 
     print!("{}", list::render(&doc));
+    Ok(())
+}
+
+fn outdated() -> Result<()> {
+    let path = manifest_path()?;
+    let doc = read(&path)?;
+
+    let project = Manifest::load(project_dir(&path))?;
+    let url = &project.package.registry;
+    let index = registry::open(url)?;
+
+    let checked = outdated::check(&doc, |name, wanted| {
+        registry::resolve_in(&index, url, name, wanted)
+    })?;
+
+    print!("{}", outdated::render(&checked));
     Ok(())
 }
 

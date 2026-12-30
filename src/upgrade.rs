@@ -93,7 +93,7 @@ pub fn upgrade(
     Ok(outcomes)
 }
 
-fn entries(doc: &DocumentMut, key: &str) -> Vec<(String, String)> {
+pub(crate) fn entries(doc: &DocumentMut, key: &str) -> Vec<(String, String)> {
     let Some(table) = doc.get(key).and_then(Item::as_table) else {
         return Vec::new();
     };
@@ -106,7 +106,7 @@ fn entries(doc: &DocumentMut, key: &str) -> Vec<(String, String)> {
 
 /// `roblox/roact@1.4.4` is a plain version. `@1`, `@=1.4.4` and
 /// `@>=1.0.0, <2.0.0` are requirements someone chose on purpose.
-fn plain_version(spec: &str) -> Option<Version> {
+pub(crate) fn plain_version(spec: &str) -> Option<Version> {
     let (_, version) = spec.split_once('@')?;
     Version::parse(version).ok()
 }
