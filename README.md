@@ -51,7 +51,7 @@ Prebuilt archives for Windows, macOS and Linux hang off every
 Building it yourself needs Rust 1.85 or newer, because the crate is on edition 2024.
 
 ```sh
-$ cargo install --git https://github.com/morgann1/waldo --tag v1.2.0 --locked
+$ cargo install --git https://github.com/morgann1/waldo --tag v1.3.0 --locked
 ```
 
 ## Examples
